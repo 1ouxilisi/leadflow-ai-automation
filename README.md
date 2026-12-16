@@ -1,13 +1,13 @@
 # LeadFlow — AI Lead Automation (Email → LLM extraction → Human review → CRM)
 
 [![Demo](https://img.shields.io/badge/Demo-live-brightgreen)](https://modelscope.cn/studios/hongxin123/leadflow-demo)
-[![Video](https://img.shields.io/badge/Video-3%20min-blue)](<video-url>)
+[![Video](https://img.shields.io/badge/Video-3%20min-blue)](https://github.com/1ouxilisi/leadflow-ai-automation/blob/main/docs/walkthrough.mp4)
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB)](https://www.python.org/)
 
 **One-liner:** An inbound lead email hits a webhook, an LLM extracts a validated JSON lead, high-confidence leads sync straight to the CRM, low-confidence ones go to a human review queue, failures go to a dead-letter queue — and duplicate emails never create duplicate leads.
 
 - **Live demo:** [Try LeadFlow on ModelScope](https://modelscope.cn/studios/hongxin123/leadflow-demo)
-- **3-min walkthrough video:** `<Loom / YouTube link>`
+- **3-min walkthrough video:** [Watch on GitHub](https://github.com/1ouxilisi/leadflow-ai-automation/blob/main/docs/walkthrough.mp4)
 - **Evaluation:** [`results/eval_results.md`](results/eval_results.md) — 10 emails
 - **UI preview:** `docs/ui.png` (Streamlit page: New email / Review queue / All leads / Dead letters)
 
