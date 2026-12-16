@@ -44,7 +44,7 @@ SYSTEM_PROMPT = """你是销售线索抽取器。把邮件内容抽取为 JSON�
   "intent_score": integer 0-100,
   "confidence": number 0-1
 }
-confidence 表示你对抽取结果完整度与准确度的把握：缺公司名、邮箱或缺预算都应降低 confidence。"""
+confidence 表示你对抽取结果完整度与准确度的把握：缺公司名、邮箱或缺预算都应降低 confidence（低于 0.7）；如果公司名、邮箱、预算和明确的采购/演示意向都齐全，应给 0.8 以上，不要卡在 0.7 附近。"""
 
 
 def _fake_extract(payload: dict) -> LeadExtraction:

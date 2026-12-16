@@ -52,7 +52,16 @@ def main() -> None:
     dead_rows = [r for r in rows if r[3] == "PASS" and r[2] == "dead_letter"]
     replay_ok = False
     if dead_rows:
-        dl = store.add_dead_letter("msg-007", {"message_id": "msg-001-replay", "from": "x@y.com", "subject": "重放", "body": "我们是昆明云杉科技有限公司，预算 5 万，邮箱 zhang.wei@yungan.com"}, "manual")
+        dl = store.add_dead_letter(
+            "msg-007",
+            {
+                "message_id": "msg-001-replay",
+                "from": "zhang.wei@yungan.com",
+                "subject": "重放：采购咨询智能知识库",
+                "body": "我们是昆明云杉科技有限公司，想采购你们的智能知识库产品，预算 5 到 8 万，联系人：张伟，邮箱 zhang.wei@yungan.com，希望下周安排演示。",
+            },
+            "manual",
+        )
         out = replay_dead_letter(dl)
         replay_ok = bool(out and out["route"] == "auto")
 
