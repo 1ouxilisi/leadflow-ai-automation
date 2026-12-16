@@ -10,7 +10,7 @@ import urllib.request
 from collections.abc import Iterator
 from contextlib import contextmanager
 
-from app import config
+from app import config, integrations
 
 _INIT_LOCK = threading.Lock()
 _INITIALIZED: set[str] = set()
@@ -262,12 +262,15 @@ def _post_webhook(kind: str, payload: dict) -> dict | None:
 
 
 def notify(kind: str, payload: dict) -> None:
-    """Log every notification to JSONL, and optionally deliver to a real webhook."""
+    """Log every notification to JSONL and deliver through configured channels."""
     path = config.NOTIFY_LOG
     path.parent.mkdir(parents=True, exist_ok=True)
     record = {"kind": kind, **payload, "at": now()}
     delivery = _post_webhook(kind, payload)
     if delivery is not None:
         record["delivery"] = delivery
+    email_delivery = integrations.send_email_notification(kind, payload)
+    if email_delivery is not None:
+        record["email_delivery"] = email_delivery
     with path.open("a", encoding="utf-8") as f:
         f.write(json.dumps(record, ensure_ascii=False) + "\n")

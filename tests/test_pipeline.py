@@ -17,6 +17,8 @@ from app.pipeline import confirm_lead, process_email, replay_dead_letter  # noqa
 def isolated_db(tmp_path, monkeypatch):
     monkeypatch.setenv("LEADFLOW_DB", str(tmp_path / "test.db"))
     monkeypatch.setenv("LLM_FAKE", "1")
+    monkeypatch.delenv("CRM_WEBHOOK_URL", raising=False)
+    monkeypatch.delenv("SMTP_HOST", raising=False)
     monkeypatch.setattr(config, "NOTIFY_LOG", tmp_path / "notifications.jsonl")
     store.init_db()
 

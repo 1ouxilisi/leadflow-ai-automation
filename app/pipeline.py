@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import sqlite3
 
-from app import config, store
+from app import config, integrations, store
 from app.extractor import ExtractionError, extract_lead
 
 
@@ -18,6 +18,18 @@ def _create_lead_or_duplicate(
         if existing is not None:
             return None, existing
         raise
+
+
+def _export_to_crm(lead: dict) -> None:
+    """Best-effort external CRM webhook export; failures are audited, not raised."""
+    result = integrations.sync_crm(lead)
+    if result is None:
+        return
+    if "error" in result:
+        store.add_event(lead["message_id"], "crm_export_failed", result["error"])
+        store.notify("crm_export_failed", {"lead_id": lead["id"], "error": result["error"]})
+    else:
+        store.add_event(lead["message_id"], "crm_exported", f"status={result.get('status')}")
 
 
 def process_email(payload: dict) -> dict:
@@ -52,6 +64,7 @@ def process_email(payload: dict) -> dict:
         store.add_event(message_id, "extracted", f"confidence={extraction.confidence}")
         store.add_event(message_id, "crm_synced", lead["id"])
         store.notify("crm_synced", {"lead_id": lead["id"], "company": lead["company"]})
+        _export_to_crm(lead)
         return {"route": "auto", "message_id": message_id, "lead": lead}
 
     lead, existing = _create_lead_or_duplicate(message_id, data, "needs_review", payload)
@@ -82,6 +95,7 @@ def confirm_lead(lead_id: str, approve: bool = True) -> dict | None:
     if approve:
         store.add_event(lead["message_id"], "crm_synced", lead_id)
         store.notify("crm_synced", {"lead_id": lead_id, "company": lead.get("company", "")})
+        _export_to_crm(lead)
     return lead
 
 

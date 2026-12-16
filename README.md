@@ -46,7 +46,7 @@ flowchart LR
   DL --> RP[POST /dead-letters/id/replay]
 ```
 
-An importable n8n wrapper (`n8n/leadflow_workflow.json`: Webhook → HTTP Request → IF needs_review → Feishu notify) is included for teams that want n8n as the front door.
+An importable n8n wrapper (`n8n/leadflow_workflow.json`: Webhook → HTTP Request → IF needs_review → Feishu notify) is included for teams that want n8n as the front door; the HTTP node sends `X-Webhook-Secret` from the n8n environment variable `LEADFLOW_WEBHOOK_SECRET`.
 
 ## 3. Evaluation results
 
@@ -63,15 +63,17 @@ Run: `python scripts/evaluate.py --offline` or `python scripts/evaluate.py` (nee
 
 ## 4. API
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| POST | `/webhook/lead` | ingest an email JSON (`message_id` optional); if `WEBHOOK_SECRET` is set, requires `X-Webhook-Secret` header |
-| GET | `/leads` | list leads + status (requires `X-API-Token` when `API_TOKEN` is set) |
-| POST | `/leads/{id}/confirm` | `{"approve": true}` → synced, `false` → rejected (requires `X-API-Token` when `API_TOKEN` is set) |
-| POST | `/dead-letters/{id}/replay` | re-run a failed payload (requires `X-API-Token` when `API_TOKEN` is set) |
-| GET | `/docs` | OpenAPI UI |
+| Method | Path | Auth | Purpose |
+| --- | --- | --- | --- |
+| POST | `/webhook/lead` | `X-Webhook-Secret` | ingest an email JSON (`from`, `subject`, `body`, optional `message_id`); validated by `EmailPayload` (body ≤20k chars) |
+| GET | `/leads?limit=50&offset=0` | `X-API-Token` | paginated list of leads + status (`limit` 1–200) |
+| POST | `/leads/{id}/confirm` | `X-API-Token` | `{"approve": true}` → synced, `false` → rejected |
+| POST | `/dead-letters/{id}/replay` | `X-API-Token` | atomically claim an `open` dead letter and replay it; `409` if not open |
+| GET | `/health` | none | liveness check |
 
-Browser UI: `LLM_FAKE=1 streamlit run app/ui.py` — submit an email, work the review queue, browse leads and replay dead letters.
+OpenAPI UI is available at `/docs` (send `.env`-configured tokens via the Authorize/header controls).
+
+Browser UI: `LLM_FAKE=1 streamlit run app/ui.py` — submit an email, work the review queue, browse leads and replay dead letters (in-process demo, not gated by API secrets).
 
 ## 5. Quick start
 
@@ -82,29 +84,48 @@ pip install -r requirements.txt
 
 # offline (no API key): deterministic extractor
 LLM_FAKE=1 python scripts/evaluate.py --offline
-LLM_FAKE=1 pytest -q
+pip install -r requirements-dev.txt && LLM_FAKE=1 pytest -q
 
-# run the service (set LLM_FAKE=1 for offline, or fill .env for a real LLM)
+# run the service (set LLM_FAKE=1 for offline, fill secrets + optional LLM key in .env)
 cp .env.example .env
-uvicorn app.main:app --reload
+export WEBHOOK_SECRET=change-me-webhook-secret API_TOKEN=change-me-api-token
+LLM_FAKE=1 uvicorn app.main:app --reload
 curl -X POST localhost:8000/webhook/lead -H 'Content-Type: application/json' \
+  -H "X-Webhook-Secret: $WEBHOOK_SECRET" \
   -d '{"message_id":"m1","from":"a@b.com","subject":"咨询","body":"我们是昆明云杉科技有限公司，想采购知识库，预算 5 到 8 万，邮箱 zhang@yunshan.com"}'
+curl localhost:8000/leads -H "X-API-Token: $API_TOKEN"
 ```
+
+### API guardrails
+
+- Both secrets are **required by default**: `/webhook/lead` returns `503` if `WEBHOOK_SECRET` is unset, and `/leads`, `/confirm`, `/replay` return `503` if `API_TOKEN` is unset (`401` on missing/wrong header). `/health` stays open. Generate real values with `openssl rand -hex 24`.
+- Request bounds: `from` ≤320, `subject` ≤500, `body` ≤20,000 chars, JSON body ≤128 KB; invalid payloads return `422` with FastAPI/Pydantic validation errors.
+- Reliability: SQLite runs in WAL mode with `busy_timeout`, connections are always closed/rolled back on errors, duplicate inserts are handled as `duplicate`, review decisions use an atomic `WHERE status='needs_review'` transition, and dead-letter replay atomically claims an `open` row (with `retry_count`).
+- In-process rate limit: 60 requests/minute per IP on the webhook (`RATE_LIMIT_PER_MINUTE`, `0` disables it).
+- LLM calls use a 30 s timeout and at most 1 SDK retry (`LLM_TIMEOUT_S`, `LLM_MAX_RETRIES`).
+- Delivery: notifications are always logged to `data/notifications.jsonl`, and are also sent through `NOTIFY_WEBHOOK_URL` (Lark/Slack/generic) and/or SMTP when `SMTP_HOST` + `SMTP_TO` are configured. When `CRM_WEBHOOK_URL` is set, each locally synced lead is exported as structured JSON (without the raw email body) with optional `Authorization: Bearer CRM_WEBHOOK_TOKEN`; export failures are recorded as `crm_export_failed` and never roll back the local sync.
+
+Docker: fill `.env` (`WEBHOOK_SECRET`, `API_TOKEN`), then `docker compose up --build` (API on `:8000`, Streamlit UI on `:8501`, shared SQLite volume).
+
+Tests: 22 tests covering API auth/validation/pagination, concurrent duplicate delivery, atomic review decisions, concurrent dead-letter replay, notification failure handling, SMTP delivery, and CRM webhook export/audit. CI runs Ruff, pytest with coverage, offline evaluation, and a Docker build check.
 
 ## 6. Project structure
 
 ```
 app/
   config.py     # env, paths, confidence threshold
-  store.py      # SQLite: leads / dead_letters / events + JSONL/real webhook notify
+  store.py      # SQLite (WAL, atomic state transitions): leads / dead_letters / events + notify
   extractor.py  # Pydantic schema, real LLM + scripted fake extractor, retry
-  pipeline.py   # process_email / confirm_lead / replay_dead_letter
-  main.py       # FastAPI endpoints
+  pipeline.py   # process_email / confirm_lead / replay_dead_letter (race-safe claims)
+  security.py   # token/body/rate-limit helpers
+  integrations.py  # optional SMTP notifications + external CRM webhook export
+  main.py       # FastAPI endpoints (EmailPayload validation, required secrets)
   ui.py         # Streamlit UI: new email / review queue / all leads / dead letters
-n8n/leadflow_workflow.json  # importable n8n front-door wrapper
+n8n/leadflow_workflow.json  # importable n8n front-door wrapper (sends webhook secret header)
 eval/sample_emails.jsonl    # 10 test emails with expected routes
 scripts/evaluate.py
-tests/test_pipeline.py, tests/test_api.py, tests/test_notify.py
+tests/test_pipeline.py, tests/test_api.py, tests/test_notify.py, tests/test_integrations.py
+Dockerfile, docker-compose.yml
 ```
 
 ## 7. Design decisions & trade-offs
@@ -119,11 +140,12 @@ tests/test_pipeline.py, tests/test_api.py, tests/test_notify.py
 
 ## 8. Limitations & next steps
 
-- Notification is always logged to `data/notifications.jsonl`; set `NOTIFY_WEBHOOK_URL` (+ `NOTIFY_WEBHOOK_FORMAT=lark|slack|generic`) to also POST to a real Lark/Slack webhook. Failed deliveries are logged and never break lead processing.
-- The review queue is a single-user Streamlit page with no login / role control — not multi-user safe.
-- Confidence is model-stated (not calibrated); a periodic sample audit is recommended.
-- Webhook auth is an optional shared secret (`WEBHOOK_SECRET` + `X-Webhook-Secret` header, constant-time compared). If `WEBHOOK_SECRET` is left empty, the endpoint is open — set it before public deployment. `/leads`, `/confirm`, and `/dead-letters/{id}/replay` use a separate optional `API_TOKEN` (`X-API-Token` header); `/health` is always open.
-- n8n workflow's HTTP node does not yet include the secret header; add it in n8n if you enable `WEBHOOK_SECRET`.
+- Notification is always logged to `data/notifications.jsonl`; set `NOTIFY_WEBHOOK_URL` (+ `NOTIFY_WEBHOOK_FORMAT=lark|slack|generic`) for webhook delivery, or `SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASSWORD`/`SMTP_FROM`/`SMTP_TO` for real email. Failed deliveries are logged (`delivery` / `email_delivery` error) and never break lead processing.
+- The local SQLite `leads` table remains the source of truth; `CRM_WEBHOOK_URL` adds a generic JSON webhook export (e.g. via Zapier/Make or a CRM ingestion endpoint), not a vendor-native OAuth connector. Export failures are audited in `events` as `crm_export_failed`; the review queue is a single-user Streamlit page without login/role control.
+- Confidence is model-stated (not calibrated), and there is no feedback loop yet that feeds human review decisions back into calibration or a refreshed eval set.
+- A failed replay is marked `failed` (with its `retry_count`) rather than retried in a background worker; add a scheduled retry queue with backoff for production.
+- Guardrails are single-node: the rate limiter is in memory per worker, SQLite is a single-node database, and there is no per-tenant isolation, PII retention policy, or structured audit export yet.
+- The 10-email evaluation is small and self-authored, with no held-out split or human review; offline evaluation runs in CI, while the real-LLM run is manual and not re-verified on every push.
 
 ## License
 
