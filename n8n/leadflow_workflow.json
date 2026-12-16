@@ -1,0 +1,36 @@
+{
+  "name": "LeadFlow — inbound email to AI extraction to human review",
+  "nodes": [
+    {
+      "parameters": {"httpMethod": "POST", "path": "leadflow", "responseMode": "responseNode", "options": {}},
+      "id": "webhook", "name": "Webhook", "type": "n8n-nodes-base.webhook", "typeVersion": 2, "position": [-460, 0], "webhookId": "leadflow"
+    },
+    {
+      "parameters": {"method": "POST", "url": "http://localhost:8000/webhook/lead", "sendBody": true, "specifyBody": "json", "jsonBody": "={{ $json }}", "options": {}},
+      "id": "http", "name": "LeadFlow API", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [-220, 0]
+    },
+    {
+      "parameters": {"conditions": {"options": {"caseSensitive": true, "leftValue": "", "typeValidation": "loose"}, "conditions": [{"leftValue": "={{ $json.route }}", "rightValue": "needs_review", "operator": {"type": "string", "operation": "equals"}}], "combinator": "and"}, "options": {}},
+      "id": "if", "name": "Needs human review?", "type": "n8n-nodes-base.if", "typeVersion": 2.2, "position": [40, 0]
+    },
+    {
+      "parameters": {"assignments": {"assignments": [{"id": "a1", "name": "message", "value": "=Needs review: {{ $json.lead.id }} — {{ $json.lead.company }}", "type": "string"}]}, "options": {}},
+      "id": "set", "name": "Format alert", "type": "n8n-nodes-base.set", "typeVersion": 3.4, "position": [300, -120]
+    },
+    {
+      "parameters": {"method": "POST", "url": "https://open.feishu.cn/open-apis/bot/v2/hook/REPLACE_WITH_YOUR_HOOK", "sendBody": true, "specifyBody": "json", "jsonBody": "={ \"msg_type\": \"text\", \"content\": { \"text\": \"{{ $json.message }}\" } }", "options": {}},
+      "id": "feishu", "name": "Notify Feishu", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [540, -120]
+    },
+    {
+      "parameters": {},
+      "id": "respond", "name": "Respond to Webhook", "type": "n8n-nodes-base.respondToWebhook", "typeVersion": 1.1, "position": [300, 120]
+    }
+  ],
+  "connections": {
+    "Webhook": {"main": [[{"node": "LeadFlow API", "type": "main", "index": 0}]]},
+    "LeadFlow API": {"main": [[{"node": "Needs human review?", "type": "main", "index": 0}]]},
+    "Needs human review?": {"main": [[{"node": "Format alert", "type": "main", "index": 0}], [{"node": "Respond to Webhook", "type": "main", "index": 0}]]},
+    "Format alert": {"main": [[{"node": "Notify Feishu", "type": "main", "index": 0}]]}
+  },
+  "settings": {"executionOrder": "v1"}
+}

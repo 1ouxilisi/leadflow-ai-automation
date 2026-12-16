@@ -1,0 +1,10 @@
+{"message_id": "msg-001", "from": "zhang.wei@yungan.com", "subject": "采购咨询：智能知识库", "body": "我们是昆明云杉科技有限公司，想采购你们的智能知识库产品，预算 5 到 8 万，联系人：张伟，邮箱 zhang.wei@yungan.com，希望下周安排演示。", "expect_route": "auto"}
+{"message_id": "msg-002", "from": "li.na@hengda.com", "subject": "预约演示", "body": "我们是上海恒达制造，希望预约产品演示，预算 12 万元，联系邮箱 li.na@hengda.com。", "expect_route": "auto"}
+{"message_id": "msg-003", "from": "guest@qq.com", "subject": "咨询", "body": "你好，想了解一下你们的产品。", "expect_route": "needs_review"}
+{"message_id": "msg-004", "from": "guest2@163.com", "subject": "询价", "body": "请问你们的产品价格多少？想了解一下报价。", "expect_route": "needs_review"}
+{"message_id": "msg-005", "from": "wang@xinghuo.com", "subject": "私有化部署咨询", "body": "成都星火教育集团 需要私有化部署知识库，预算 30 万，联系邮箱 wang@xinghuo.com", "expect_route": "auto"}
+{"message_id": "msg-006", "from": "buyer@unknown.com", "subject": "合作", "body": "我是某公司采购，想问问能不能合作，邮件这里不方便说。", "expect_route": "needs_review"}
+{"message_id": "msg-007", "from": "empty@unknown.com", "subject": "空邮件", "body": "", "expect_route": "dead_letter"}
+{"message_id": "msg-008", "from": "chen.jie@kangtai.com", "subject": "RAG 知识库采购", "body": "北京康泰医疗器械有限公司 需要 RAG 知识库，预算 15 万，邮箱 chen.jie@kangtai.com，联系人：陈杰。", "expect_route": "auto"}
+{"message_id": "msg-009", "from": "agent@partner.com", "subject": "代理合作", "body": "我们想做代理，怎么合作？", "expect_route": "needs_review"}
+{"message_id": "msg-010", "from": "zhao@lanhai.com", "subject": "采购 Agent 平台", "body": "深圳蓝海物流 想采购 Agent 平台，预算 20 万元，联系方式 zhao@lanhai.com，联系人：赵敏。", "expect_route": "auto"}

@@ -1,0 +1,6 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+data/leadflow.db
+data/notifications.jsonl.pytest_cache/
