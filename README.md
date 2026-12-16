@@ -61,6 +61,23 @@ Real-LLM run: 2026-12-16 via OpenAI-compatible endpoint; includes Pydantic valid
 
 Run: `python scripts/evaluate.py --offline` or `python scripts/evaluate.py` (needs `.env`) → writes `results/eval_results.md`.
 
+### Synthetic pilot (offline, no real users)
+
+To test reliability beyond the 10-email smoke set, `scripts/synthetic_pilot.py` generates 200 deterministic synthetic emails, injects 40 duplicate deliveries, and replays 20 repaired dead letters against a temporary SQLite database.
+
+| Metric | Snapshot (`seed=42`) |
+| --- | --- |
+| Expected route matches | 240/240 = 100% |
+| Duplicate deliveries suppressed | 40/40 |
+| Dead-letter replays resolved and ingested | 20/20 |
+| Leads stored (one per valid unique message) | 213 / 213 expected |
+| Open dead letters | 7 / 7 expected |
+| In-process throughput (deterministic fake extractor) | ~147 deliveries/sec |
+
+Full report: [`results/synthetic_pilot_report.md`](results/synthetic_pilot_report.md). Run: `LLM_FAKE=1 python scripts/synthetic_pilot.py`.
+
+> Synthetic data only: this is an offline state-invariant and recovery regression check, not real-user validation, an HTTP load test, or an estimate of real LLM latency/cost.
+
 ## 4. API
 
 | Method | Path | Auth | Purpose |
@@ -123,7 +140,9 @@ app/
   ui.py         # Streamlit UI: new email / review queue / all leads / dead letters
 n8n/leadflow_workflow.json  # importable n8n front-door wrapper (sends webhook secret header)
 eval/sample_emails.jsonl    # 10 test emails with expected routes
-scripts/evaluate.py
+scripts/evaluate.py         # offline/real-LLM evaluation
+scripts/synthetic_pilot.py  # synthetic duplicate + dead-letter recovery pilot
+results/synthetic_pilot_report.md  # committed snapshot (synthetic data only)
 tests/test_pipeline.py, tests/test_api.py, tests/test_notify.py, tests/test_integrations.py
 Dockerfile, docker-compose.yml
 ```
