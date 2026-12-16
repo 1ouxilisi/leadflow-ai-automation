@@ -26,10 +26,13 @@ def main() -> None:
     os.environ["LEADFLOW_DB"] = str(Path(tmp) / "eval.db")
 
     from app import store
-    from app.pipeline import replay_dead_letter
-    from app.pipeline import process_email
+    from app.pipeline import process_email, replay_dead_letter
 
-    emails = [json.loads(l) for l in (ROOT / "eval" / "sample_emails.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+    emails = [
+        json.loads(line)
+        for line in (ROOT / "eval" / "sample_emails.jsonl").read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
     store.init_db()
 
     rows = []

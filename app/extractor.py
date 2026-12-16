@@ -104,7 +104,12 @@ def _real_extract(payload: dict) -> LeadExtraction:
         raise ExtractionError("OPENAI_API_KEY is not set")
     from openai import OpenAI
 
-    client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"), base_url=os.getenv("OPENAI_BASE_URL") or None)
+    client = OpenAI(
+        api_key=os.getenv("OPENAI_API_KEY"),
+        base_url=os.getenv("OPENAI_BASE_URL") or None,
+        timeout=config.LLM_TIMEOUT_S,
+        max_retries=config.LLM_MAX_RETRIES,
+    )
     resp = client.chat.completions.create(
         model=config.LLM_MODEL,
         temperature=0,

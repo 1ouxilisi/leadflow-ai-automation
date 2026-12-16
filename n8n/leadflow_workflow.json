@@ -6,7 +6,7 @@
       "id": "webhook", "name": "Webhook", "type": "n8n-nodes-base.webhook", "typeVersion": 2, "position": [-460, 0], "webhookId": "leadflow"
     },
     {
-      "parameters": {"method": "POST", "url": "http://localhost:8000/webhook/lead", "sendBody": true, "specifyBody": "json", "jsonBody": "={{ $json }}", "options": {}},
+      "parameters": {"method": "POST", "url": "http://localhost:8000/webhook/lead", "sendHeaders": true, "headerParameters": {"parameters": [{"name": "X-Webhook-Secret", "value": "={{ $env.LEADFLOW_WEBHOOK_SECRET }}"}]}, "sendBody": true, "specifyBody": "json", "jsonBody": "={{ $json }}", "options": {}},
       "id": "http", "name": "LeadFlow API", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [-220, 0]
     },
     {

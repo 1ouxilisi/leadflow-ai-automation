@@ -48,8 +48,8 @@ def _lead_card(lead: dict) -> None:
 
 
 leads = store.list_leads()
-pending = [l for l in leads if l["status"] == "needs_review"]
-synced = [l for l in leads if l["status"] == "synced"]
+pending = [lead for lead in leads if lead["status"] == "needs_review"]
+synced = [lead for lead in leads if lead["status"] == "synced"]
 
 with st.sidebar:
     st.markdown("**Extractor**")
@@ -124,17 +124,17 @@ with tab_all:
         st.dataframe(
             [
                 {
-                    "id": l["id"],
-                    "message_id": l["message_id"],
-                    "company": l.get("company"),
-                    "contact": l.get("contact_name"),
-                    "email": l.get("email"),
-                    "budget": _budget(l),
-                    "confidence": l.get("confidence"),
-                    "status": l["status"],
-                    "created_at": l.get("created_at"),
+                    "id": lead["id"],
+                    "message_id": lead["message_id"],
+                    "company": lead.get("company"),
+                    "contact": lead.get("contact_name"),
+                    "email": lead.get("email"),
+                    "budget": _budget(lead),
+                    "confidence": lead.get("confidence"),
+                    "status": lead["status"],
+                    "created_at": lead.get("created_at"),
                 }
-                for l in leads
+                for lead in leads
             ],
             width="stretch",
         )
