@@ -29,6 +29,8 @@ jobs:
         run: pytest -q --cov=app --cov-report=term-missing --cov-fail-under=65
       - name: Offline evaluation
         run: python scripts/evaluate.py --offline
+      - name: Router ablation
+        run: python scripts/ablation.py --out /tmp/ablation.md
       - name: Synthetic pilot smoke
         run: python scripts/synthetic_pilot.py --unique 50 --duplicates 10 --recoveries 5
 
