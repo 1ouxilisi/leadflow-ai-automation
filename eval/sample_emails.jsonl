@@ -8,3 +8,23 @@
 {"message_id": "msg-008", "from": "chen.jie@kangtai.com", "subject": "RAG 知识库采购", "body": "北京康泰医疗器械有限公司 需要 RAG 知识库，预算 15 万，邮箱 chen.jie@kangtai.com，联系人：陈杰。", "expect_route": "auto"}
 {"message_id": "msg-009", "from": "agent@partner.com", "subject": "代理合作", "body": "我们想做代理，怎么合作？", "expect_route": "needs_review"}
 {"message_id": "msg-010", "from": "zhao@lanhai.com", "subject": "采购 Agent 平台", "body": "深圳蓝海物流 想采购 Agent 平台，预算 20 万元，联系方式 zhao@lanhai.com，联系人：赵敏。", "expect_route": "auto"}
+{"message_id": "msg-011", "from": "zhou.tao@qiming.com", "subject": "采购咨询：RAG 知识库", "body": "苏州启明电子有限公司 想采购 RAG 知识库，预算 18 万元，联系人：周涛，邮箱 zhou.tao@qiming.com。", "expect_route": "auto"}
+{"message_id": "msg-012", "from": "he.min@yunqi.com", "subject": "私有化部署咨询", "body": "杭州云栖教育集团 需要私有化部署知识库，预算 40 万，邮箱 he.min@yunqi.com，联系人：何敏。", "expect_route": "auto"}
+{"message_id": "msg-013", "from": "sun.li@ruikang.com", "subject": "智能随访系统报价", "body": "南京瑞康医院 想了解智能随访系统报价，预算 25 万元，联系人：孙丽，邮箱 sun.li@ruikang.com。", "expect_route": "auto"}
+{"message_id": "msg-014", "from": "liu.qiang@ggjk.com", "subject": "预约 Agent 平台演示", "body": "武汉光谷金融科技有限公司 想预约 Agent 平台演示，预算 60 万，联系人：刘强，邮箱 liu.qiang@ggjk.com。", "expect_route": "auto"}
+{"message_id": "msg-015", "from": "wang.lei@jjbank.com", "subject": "RAG 知识库与 Agent 平台采购", "body": "成都锦江银行 需要采购 RAG 知识库与 Agent 平台，预算 50 万元，联系人：王磊，邮箱 wang.lei@jjbank.com。", "expect_route": "auto"}
+{"message_id": "msg-016", "from": "lin.feng@haicang.com", "subject": "Agent 平台咨询", "body": "厦门海沧物流 想采购 Agent 平台，联系人：林峰，邮箱 lin.feng@haicang.com，希望下周电话沟通。", "expect_route": "auto"}
+{"message_id": "msg-017", "from": "huang.ting@cme.org.cn", "subject": "知识库采购咨询", "body": "我们需要采购知识库，预算 12 万，联系人：黄婷，邮箱 huang.ting@cme.org.cn。", "expect_route": "auto"}
+{"message_id": "msg-018", "from": "gaofeng@haina.com", "subject": "RAG 知识库询价", "body": "青岛海纳制造 想采购 RAG 知识库，预算 15 万，联系人：高峰，方便电话联系。", "expect_route": "auto"}
+{"message_id": "msg-019", "from": "cq.changfeng@changfeng.com", "subject": "Agent 平台了解", "body": "重庆长风制造 希望了解 Agent 平台，邮箱 cq.changfeng@changfeng.com，联系人：邓超。", "expect_route": "auto"}
+{"message_id": "msg-020", "from": "wu.qian@fujian.com", "subject": "RAG 知识库咨询", "body": "想了解 RAG 知识库，预算 8 万，邮箱 wu.qian@fujian.com。", "expect_route": "auto"}
+{"message_id": "msg-021", "from": "sales01@guide.com", "subject": "产品咨询", "body": "您好，我们想了解一下你们的产品，请联系 sales01@guide.com。", "expect_route": "needs_review"}
+{"message_id": "msg-022", "from": "unknown@mail.com", "subject": "知识库采购", "body": "想采购知识库，预算 10 万，请尽快联系我。", "expect_route": "needs_review"}
+{"message_id": "msg-023", "from": "sh.ruizhi@ruizhi.com", "subject": "方案咨询", "body": "上海睿智科技有限公司 想了解一下你们的方案，请回电。", "expect_route": "needs_review"}
+{"message_id": "msg-024", "from": "hello@somewhere.com", "subject": "你好", "body": "你好，请问有产品手册吗？", "expect_route": "needs_review"}
+{"message_id": "msg-025", "from": "partner@si.com", "subject": "渠道合作", "body": "我们在杭州做系统集成，想问问有没有渠道合作机会，联系方式见签名。", "expect_route": "needs_review"}
+{"message_id": "msg-026", "from": "demo.request@hzbio.com", "subject": "申请演示", "body": "想申请产品演示，邮箱 demo.request@hzbio.com。", "expect_route": "needs_review"}
+{"message_id": "msg-027", "from": "auto@unknown.com", "subject": "通知", "body": "", "expect_route": "dead_letter"}
+{"message_id": "msg-028", "from": "auto2@unknown.com", "subject": "通知", "body": "   ", "expect_route": "dead_letter"}
+{"message_id": "msg-029", "from": "short@unknown.com", "subject": "你好", "body": "在吗", "expect_route": "dead_letter"}
+{"message_id": "msg-030", "from": "short2@unknown.com", "subject": "?", "body": "hi", "expect_route": "dead_letter"}

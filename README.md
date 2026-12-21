@@ -10,7 +10,8 @@
 
 - **Live demo:** [Try LeadFlow on ModelScope](https://modelscope.cn/studios/hongxin123/leadflow-demo)
 - **3-min walkthrough video:** [Watch 3-min walkthrough](https://1ouxilisi.github.io/videos/leadflow.html)
-- **Evaluation:** [`results/eval_results.md`](results/eval_results.md) — 10 emails
+- **Evaluation:** [`results/eval_results.md`](results/eval_results.md) — 10-email real-LLM run · 30-email offline run: [`results/eval_results_offline_30q.md`](results/eval_results_offline_30q.md) · router ablation: [`results/ablation.md`](results/ablation.md)
+- **Case study (English, 1 page):** [`CASE_STUDY.md`](CASE_STUDY.md)
 - **UI preview:** `docs/ui.png` (Streamlit page: New email / Review queue / All leads / Dead letters)
 
 ![LeadFlow Streamlit UI](docs/ui.png)
@@ -50,16 +51,33 @@ An importable n8n wrapper (`n8n/leadflow_workflow.json`: Webhook → HTTP Reques
 
 ## 3. Evaluation results
 
-10 sample emails in `eval/sample_emails.jsonl` (5 auto, 4 needs_review, 1 dead_letter).
+30 emails in `eval/sample_emails.jsonl` (15 auto, 10 needs_review, 5 dead_letter), expanded from the original 10.
 
 | Mode | Routing accuracy | Idempotency | Dead-letter replay |
 | --- | --- | --- | --- |
-| Offline deterministic extractor (`--offline`) | 10/10 = 100% | PASS | PASS |
-| Real LLM (`deepseek-ai/DeepSeek-V4.1-Flash`) | 10/10 = 100% | PASS | PASS |
+| Offline deterministic extractor (`--offline`, 30 emails) | 30/30 = 100% | PASS | PASS |
+| Real LLM (`deepseek-ai/DeepSeek-V4.1-Flash`, 10 emails) | 10/10 = 100% | PASS | PASS |
 
-Real-LLM run: 2026-12-16 via OpenAI-compatible endpoint; includes Pydantic validation, confidence routing, duplicate mail and dead-letter replay.
+Real-LLM run: 2026-12-16 via OpenAI-compatible endpoint on the original 10 emails; includes Pydantic validation, confidence routing, duplicate mail and dead-letter replay. The 30-email set has an offline run only so far (`results/eval_results_offline_30q.md`); re-run `scripts/evaluate.py` with an API key for the real-LLM numbers on all 30.
 
 Run: `python scripts/evaluate.py --offline` or `python scripts/evaluate.py` (needs `.env`) → writes `results/eval_results.md`.
+
+**Router ablation + threshold sweep** (`python scripts/ablation.py`, 30 emails, offline; `results/ablation.md`):
+
+| Router | Routing accuracy | Auto precision | Auto recall |
+| --- | --- | --- | --- |
+| Keyword-grep baseline (no extraction) | 25/30 = 83% | 78% | 93% |
+| Always-auto baseline (no confidence gate) | 20/30 = 67% | 60% | 100% |
+| **Field extraction + confidence gate (shipped, t = 0.70)** | **30/30 = 100%** | **100%** | **100%** |
+
+| Threshold | Routing accuracy | Misrouted | Failure mode |
+| --- | --- | --- | --- |
+| 0.50 | 26/30 = 87% | 4 | incomplete leads → auto |
+| **0.70 (shipped)** | **30/30 = 100%** | **0** | — |
+| 0.85 | 25/30 = 83% | 5 | actionable leads → review |
+
+`0.7` fits the extractor's confidence formula (0.95 − 0.20 per missing field); the sweep shows what
+happens on either side. See `CASE_STUDY.md` for the one-page write-up.
 
 ### Synthetic pilot (offline, no real users)
 
@@ -139,10 +157,14 @@ app/
   main.py       # FastAPI endpoints (EmailPayload validation, required secrets)
   ui.py         # Streamlit UI: new email / review queue / all leads / dead letters
 n8n/leadflow_workflow.json  # importable n8n front-door wrapper (sends webhook secret header)
-eval/sample_emails.jsonl    # 10 test emails with expected routes
+eval/sample_emails.jsonl    # 30 test emails with expected routes
 scripts/evaluate.py         # offline/real-LLM evaluation
+scripts/ablation.py         # router baselines + confidence-threshold sweep
 scripts/synthetic_pilot.py  # synthetic duplicate + dead-letter recovery pilot
+results/eval_results_offline_30q.md  # 30-email offline run
+results/ablation.md
 results/synthetic_pilot_report.md  # committed snapshot (synthetic data only)
+CASE_STUDY.md               # 1-page English case study
 tests/test_pipeline.py, tests/test_api.py, tests/test_notify.py, tests/test_integrations.py
 Dockerfile, docker-compose.yml
 ```
@@ -164,7 +186,7 @@ Dockerfile, docker-compose.yml
 - Confidence is model-stated (not calibrated), and there is no feedback loop yet that feeds human review decisions back into calibration or a refreshed eval set.
 - A failed replay is marked `failed` (with its `retry_count`) rather than retried in a background worker; add a scheduled retry queue with backoff for production.
 - Guardrails are single-node: the rate limiter is in memory per worker, SQLite is a single-node database, and there is no per-tenant isolation, PII retention policy, or structured audit export yet.
-- The 10-email evaluation is small and self-authored, with no held-out split or human review; offline evaluation runs in CI, while the real-LLM run is manual and not re-verified on every push.
+- The 30-email evaluation is self-authored (the real-LLM run covers the original 10 emails only), with no held-out split or human review; offline evaluation runs in CI, while the real-LLM run is manual and not re-verified on every push.
 
 ## License
 
