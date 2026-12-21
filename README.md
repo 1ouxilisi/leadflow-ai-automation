@@ -6,6 +6,8 @@
 [![Video](https://img.shields.io/badge/Video-3%20min-blue)](https://1ouxilisi.github.io/videos/leadflow.html)
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB)](https://www.python.org/)
 
+> **Four-project LLM series:** [Spruce RAG](https://github.com/1ouxilisi/spruce-rag-qa) · [TaskPilot](https://github.com/1ouxilisi/taskpilot-langgraph-agent) · LeadFlow (this repo) · [FramePilot](https://github.com/1ouxilisi/framepilot-vision-agent) — all four case studies in one PDF: [case-studies-en.pdf](https://1ouxilisi.github.io/case-studies-en.pdf)
+
 **One-liner:** An inbound lead email hits a webhook, an LLM extracts a validated JSON lead, high-confidence leads sync straight to the CRM, low-confidence ones go to a human review queue, failures go to a dead-letter queue — and duplicate emails never create duplicate leads.
 
 - **Live demo:** [Try LeadFlow on ModelScope](https://modelscope.cn/studios/hongxin123/leadflow-demo)
