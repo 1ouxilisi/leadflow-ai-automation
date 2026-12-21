@@ -81,6 +81,8 @@ A 240-item synthetic pilot additionally covers duplicates, rejected replays and 
 Typical fit: inbound enquiries from website forms / info@ inboxes for SMB sales teams that can't
 afford a bad auto-import into the CRM.
 
+**Commercials:** fixed price agreed on scope and acceptance before kick-off. Typical full delivery: USD 4k–11k / ¥30,000–80,000 (3–6 weeks); the one-week plan above is quoted as a fixed-scope pilot. Rates: https://1ouxilisi.github.io/services-en.html
+
 ## Limits
 
 - Confidence is model-stated, not calibrated; no feedback loop from human decisions yet.
